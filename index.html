@@ -550,7 +550,7 @@ canvas {
     letter-spacing: 2px;
     text-transform: uppercase;
 
-    color: rgba(255,255,255,.25);
+    color: rgba(255,255,255,.66);
 }
 
 .meta-value {
@@ -903,12 +903,19 @@ canvas {
         transition-duration: .01ms !important;
     }
 }
+:where(a,button):focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.download-help { text-align: center; margin: .8rem 0; color: #bcbcbc; font-size: .85rem; }
+.download-help a { color: inherit; text-underline-offset: .17em; }
+@media (prefers-reduced-motion: reduce) {
+    canvas, .cursor-glow { display: none; }
+    .card, .log { animation: none; opacity: 1; transform: none; }
+}
 </style>
 </head>
 
 <body>
 
-<canvas id="stars"></canvas>
+<canvas aria-hidden="true" id="stars"></canvas>
 <canvas id="particles"></canvas>
 <canvas id="fireworks"></canvas>
 
@@ -941,10 +948,10 @@ canvas {
                 class="download"
                 id="downloadBtn"
                 href="https://github.com/taithedev/ZuzifyInstaller-/releases/download/download/ZuzifyInstaller.exe"
-                download
+                download aria-describedby="download-help"
             >
 
-                <svg viewBox="0 0 24 24">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 3v12"></path>
                     <path d="m7 10 5 5 5-5"></path>
                     <path d="M5 21h14"></path>
@@ -958,6 +965,7 @@ canvas {
 
         </div>
 
+        <p id="download-help" class="download-help">Windows only · <a href="https://github.com/taithedev/ZuzifyInstaller-/releases">Browse GitHub releases</a></p>
         <div class="meta">
 
             <div class="meta-box">
@@ -1477,6 +1485,7 @@ function fireworksLoop() {
 }
 
 function launchFirework(x = Math.random() * fw) {
+    if (prefersReducedMotion) return;
 
     fireworks.push(
         new Firework(
@@ -1493,7 +1502,7 @@ window.addEventListener(
 );
 
 resizeFireworks();
-fireworksLoop();
+if (!prefersReducedMotion) fireworksLoop();
 
 if (!prefersReducedMotion) {
 
@@ -1672,7 +1681,7 @@ document.querySelectorAll(".secret-btn")
 
             }
 
-            if (action === "spin") {
+            if (action === "spin" && !prefersReducedMotion) {
 
                 const card =
                     $("#mainCard");
