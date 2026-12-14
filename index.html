@@ -1203,7 +1203,7 @@ function drawStars() {
 
 window.addEventListener("resize", resizeStars);
 resizeStars();
-drawStars();
+if (!prefersReducedMotion) drawStars();
 
 /* =========================================================
    PARTICLES
@@ -1309,7 +1309,7 @@ window.addEventListener(
 );
 
 resizeParticles();
-drawParticles();
+if (!prefersReducedMotion) drawParticles();
 
 /* =========================================================
    FIREWORKS
