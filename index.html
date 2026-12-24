@@ -1027,14 +1027,14 @@ canvas {
      SECRET CTRL + H PANEL
 ========================================================= -->
 
-<div class="secret-overlay" id="secretOverlay">
+<div class="secret-overlay" id="secretOverlay" aria-hidden="true" inert>
 
-    <div class="secret-panel">
+    <div class="secret-panel" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
 
         <div class="secret-top">
 
             <div>
-                <h2>classified.zip</h2>
+                <h2 id="secretTitle">classified.zip</h2>
 
                 <div class="secret-desc">
                     you found something that wasn't supposed to be here.
@@ -1557,10 +1557,18 @@ downloadBtn.addEventListener("click", () => {
 const secretOverlay = $("#secretOverlay");
 const closeSecret = $("#closeSecret");
 const secretTerminal = $("#secretTerminal");
+const secretPage = $("main.page");
+let previousFocus = null;
 
 function openSecret() {
 
+    if (secretOverlay.classList.contains("open")) return;
+    previousFocus = document.activeElement;
+    secretOverlay.removeAttribute("inert");
+    secretOverlay.setAttribute("aria-hidden", "false");
     secretOverlay.classList.add("open");
+    closeSecret.focus();
+    secretPage.setAttribute("inert", "");
 
     secretTerminal.textContent =
 `ZUZIFY SECRET CONSOLE
@@ -1576,12 +1584,35 @@ ACCESS: granted
 
 function closeSecretPanel() {
 
+    if (!secretOverlay.classList.contains("open")) return;
+    secretPage.removeAttribute("inert");
+    // Restore keyboard focus before hiding the dialog from assistive technology.
+    if (previousFocus && previousFocus !== document.body && previousFocus.isConnected) {
+        previousFocus.focus();
+    } else {
+        downloadBtn.focus();
+    }
     secretOverlay.classList.remove("open");
+    secretOverlay.setAttribute("aria-hidden", "true");
+    secretOverlay.setAttribute("inert", "");
+    previousFocus = null;
 }
 
 window.addEventListener(
     "keydown",
     event => {
+
+        if (event.key === "Tab" && secretOverlay.classList.contains("open")) {
+            const buttons = Array.from(secretOverlay.querySelectorAll("button:not([disabled])"));
+            const first = buttons[0], last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
 
         if (
             event.ctrlKey &&
@@ -1599,6 +1630,7 @@ window.addEventListener(
             secretOverlay.classList.contains("open")
         ) {
 
+            event.preventDefault();
             closeSecretPanel();
         }
     },
